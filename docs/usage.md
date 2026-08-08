@@ -2,18 +2,23 @@ zephyr init  --  initialize a zephyr repository at the current working directory
 
 zephyr stage {path}  --  copy a file to the staging area
 zephyr unstage {path}  --  remove a file from the staging area
-zephyr commit  --  draft a fileset
-zephyr amend  --  change the latest committed fileset with the staging area
+zephyr commit {msg?}  --  draft a fileset
+zephyr amend {msg?} --  change the latest committed fileset with the staging area
+zephyr status  --  show current status
 
 zephyr variant new {name}  --  create a new variant from the current head
 zephyr variant [del|delete]  {name}  --  delete the branch reference
 zephyr variant list  --  list all variants
 
-zephyr history {variant?} --  show history
+zephyr config {group} {key} {value?}  --  get/set config
+
+zephyr history {variant?}  --  show history
+
+zephyr goto {variant}  --  switch to a 
 
 zephyr get {zpath} {target}  --  retrieve a file via the zpath
 
-zephyr goto {zpath}  --  
+
 
 zephyr pack latest {packfile?}  --  pack the current repository (staging area included)
 zephyr pack all {packfile?}  --  pack the current repository (working tree included)

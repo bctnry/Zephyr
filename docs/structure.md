@@ -14,10 +14,11 @@ Zephyr internal stuffs are mainly stored as files under the `.zephyr/` directory
     + DIR `[first byte of hash in hex]`
 	  + DIR `[second byte of hash in hex]`
 	    + FILE `[rest of the hash]`
-    + FILE `[number]`
   + DIR `archive`
     + (see below)
   + DIR `staging`
+    + DIR `data`
+	+ FILE `filelist`
 
 ### generic structure
 
@@ -42,10 +43,15 @@ Zephyr internal stuffs are mainly stored as files under the `.zephyr/` directory
 	        + copy the file to `.zephyr/archive/src/main.c/{n}`
 	        + replacing the content of `.zephyr/archive/src/main.c/latest` from `{n}` to `{n+1}`
 + a Zephyr repository also has a "staging area" under the folder `staging`.
-  + unlike `archive`, the structure under `staging` is exactly the same as the working area.
+  + under the `staging` folder there's a `data` folder and a `filelist` file.
+  + unlike `archive`, the structure under `.zephyr/staging/data` is exactly the same as the working area.
+  + the file `.zephyr/staging/filelist` is a TSV file with paths and the hashes of their corresponding file content.
+    + a file staged to be *deleted* has the hash part set to an empty string.
   + for example, when the user registers the file `src/main.c`, Zephyr will:
-    + create folder `.zephyr/staging/src` if not created;
-	+ copy the file `src/main.c` to `.zephyr/staging/src/main.c`
+    + create folder `.zephyr/staging/data/src` if not created;
+	+ copy the file `src/main.c` to `.zephyr/staging/data/src/main.c`
+	+ calculate the hash (SHA256) of the file `src/main.c` as `H`
+	+ add the record `src/main.c {H}` to the file `.zephyr/staging/filelist`
   + files under the staging folder is copied to the `archive` folder upon committing.
 + a Zephyr repository calls a point in the history of the whole repository as a `fileset`.
   + `fileset` are files containing a fileset's metadata and its list of filepaths & versions (see below "format of fileset files")
@@ -78,11 +84,10 @@ author[TAB]author_person_time
 # ...
 signoff[TAB]signoff_person_time
 # ...
+message[TAB]message_text
 parent[TAB]parent_id_1
 parent[TAB]parent_id_2
 parent[TAB]parent_id_3
-# ...
-signoff[TAB]signoff_person_time
 # ...
 path1[TAB]version_number_1
 path2[TAB]version_number_2
@@ -105,6 +110,6 @@ currently supports these fields:
 
 + group `general`
   + key `author`: used when creating new commit.
-  + key `structure_ver`: `0` currently.
+  + key `format_ver`: `0`
 
 
