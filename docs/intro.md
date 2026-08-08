@@ -19,8 +19,8 @@ This would create a new sub-directory `.zephyr`; Zephyr would store necessary in
 After creating a repository, one must add (or remove) each version of the file 
 
 ```
-zephyr path add [path]
-zephyr path rm [path]
+zephyr stage [path]
+zephyr unstage [path]
 ```
 
 When you're ready to create a new snapshot, run this command:

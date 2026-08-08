@@ -3,7 +3,7 @@
 Zephyr uses **tab-separated values** for many of its metadata files.
 
 + all values are strings. there is no numbers or anything.
-+ despite places in the documentation uses lines that starts w/ `#` as comment lines, the tsv format Zephyr expects actually **does not support comment lines**.
++ if a line starts with `#` (with no whitespace before it), it is parsed as comment lines that does not contain content.
 + values are separated by the tab character.
 + values can be quoted in double-quotes. within a quoted string the following escape sequence applies:
   + `\t` - tab.

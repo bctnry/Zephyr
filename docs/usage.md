@@ -1,34 +1,21 @@
-zephyr init [location?]  -- create repo w/ working tree
-zephyr next  -- solidify the current edit
+zephyr init  --  initialize a zephyr repository at the current working directory
 
-    solidify the current edit 
+zephyr stage {path}  --  copy a file to the staging area
+zephyr unstage {path}  --  remove a file from the staging area
+zephyr commit  --  draft a fileset
+zephyr amend  --  change the latest committed fileset with the staging area
 
-    if there's no change registered at all, this command would be a no-op.
-	
-		
-zephyr new variant [name]  -- create new variant on top of current variant.		
-zephyr variant  -- list all known variants
-zephyr variant switch  -- switch between all variants
+zephyr variant new {name}  --  create a new variant from the current head
+zephyr variant [del|delete]  {name}  --  delete the branch reference
+zephyr variant list  --  list all variants
 
-zephyr history  -- display log
-zephyr history traverse  -- traverse across 
+zephyr history {variant?} --  show history
 
-zephyr clone [url|name]  -- clone from url/remote
-zephyr push [url|name|] [variant-name?]  -- push to remote
-zephyr pull [url|name|] [variant-name?]  -- pull from remote
+zephyr get {zpath} {target}  --  retrieve a file via the zpath
 
-zephyr remote  -- list all remote
-zephyr new remote [name] --url=[url]  -- new remote
-zephyr delete remote [name]
+zephyr goto {zpath}  --  
 
-zephyr merge --provider=[variant] --receiver=[variant] 
-  
-    Place the files of the provider variant on top of the receiver variant.
-	
-zephyr merge complete
-zephyr merge discard
-
-zephyr resolve [path] --version=[provider|receiver|current]
-
-    Decide which version should
+zephyr pack latest {packfile?}  --  pack the current repository (staging area included)
+zephyr pack all {packfile?}  --  pack the current repository (working tree included)
+zephyr unpack {packfile} {target}
 
