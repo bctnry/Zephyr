@@ -1,6 +1,8 @@
+from auxfuncs import is_hex_digit, hex2num, parse_escape, escape
+
 def ParseTSV(s):
-    # TODO: we'll have this for now and switch to a proper implementation later.
-    res = [i.split('\t') for i in s.split('\n')
+    res = [[parse_escape(k) for k in i.split('\t')]
+           for i in s.split('\n')
            if i.strip() and not i.startswith('#')]
     return res
 
@@ -24,7 +26,7 @@ class TSVDict:
     def update(self):
         with open(self.path, 'w') as f:
             for k in self.content:
-                f.write(f'{k}\t{self.content[k]}\n')
+                f.write(f'{k}\t{escape(self.content[k])}\n')
 
     def contain(self, k):
         return self.content.get(k)
