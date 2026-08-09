@@ -79,29 +79,50 @@ name2[TAB]id2
 fileset files are tsv files (see ./tsv.md)
 
 ```
-author[TAB]author_person_time
-author[TAB]author_person_time
+author          {author_1_person_time}
+author          {author_2_person_time}
 # ...
-signoff[TAB]signoff_person_time
+signoff         {signoff_1_person_time}
 # ...
-message[TAB]message_text
-parent[TAB]parent_id_1
-parent[TAB]parent_id_2
-parent[TAB]parent_id_3
+message         {message_text}
+parent          {parent_id_1}
+parent          {parent_id_2}
+parent          {parent_id_3}
 # ...
-path1[TAB]version_number_1
-path2[TAB]version_number_2
-path3[TAB]version_number_3
-path4[TAB]version_number_4
+{path1}         {local_filever_1}    {filever_1}    {filever_2}      ...
+{path2}         {local_filever_1}    {filever_1}    {filever_2}      ...
+{path3}         {local_filever_1}    {filever_1}    {filever_2}      ...
+{path4}         {local_filever_1}    {filever_1}    {filever_2}      ...
 ```
 
 + a "person-time" is a combination of an user identifier and a unix timestamp separated by a single space.
-+ no matter what kind of syntax your operating system is using to represent paths, paths in a fileset files use `/` as the separator.
-+ all paths are seen as relative path and resolved against the root directory of the repo, e.g. path `/some/dir/file.txt` is effectively the same as path `some/dir/file.txt`. Zephyr itself will only generate paths that does not have a starting `/`.
-+ component `.` and `..` will be resolved with the meanings of "current directory" and "parent directory" respectively (e.g. path `some/dir/dir2/../file.txt` is equivalent to `some/dir/file.txt`), but `..` would stop at the root dir no matter now many you stack them (e.g. path `some/dir/../../file.txt` and `some/dir/../../../../../file.txt` are equivalent because `some/dir/../../../../..` will not resolve to a location beyond the root directory.)
-+ note that since fileset files are Zephyr-style TSV files all related lexical rules also apply. e.g. if for whatever reasons your path needs to have a tab character, you can quote the entire path in double-quotes and use `\t` instead.
++ for file paths:
+  + no matter what kind of syntax your operating system is using to represent paths, paths in a fileset files use `/` as the separator.
+  + all paths are seen as relative path and resolved against the root directory of the repo.
+    + there shouldn't be any preceding slash, e.g. path `some/dir/file.txt` is valid but `/some/dir/file.txt` is wrong.
+	+ there shouldn't be any `.` (which refers to the "current directory") and `..` (which refers to the "parent directory").
++ fileset files are Zephyr-style TSV files; all related lexical rules also apply.
+  + e.g. if for whatever reasons your path needs to have a tab character, you can quote the entire path in double-quotes and use `\t` instead.
   + one additional escape rule: the sequence `\/`, which is not treated as an escape sequence per Zephyr-style TSV lexical rules, is converted to `/`. this is for cases where the character `/` is needed in file/folder names.
-+ we don't have version numbers for empty directories. there may or may not be a version number for a path representing an empty directory, and if there do be one, the version number is ignored.
++ Zephyr, like Mercurial, doesn't support representing empty directories.
++ each path is followed by an integer (version number, referring to the local archive) and a list of zero-or-more "file-ver".
+  + a "file-ver" is for describing the sources that formed this specific version of the file.
+    + it's a combination of three things: source path (optional), source author (optional), and an integer representing the version number.
+    + the full textual format for a file-ver is `{source_path}:{source_author}_{ver}`.
+      + if source path is omitted, then the source path is assumed to be the same, and the colon `:` is optioinal.
+	  + if source author is omitted, then the source author is assumed to be the local author, and the underscore `_` is optional.
+	+ the source path part is used in case of renamings.
+	  + e.g. if one renames `a.txt` (which has 5 versions beforehand) to `a.old.txt` (which has 3), Zephyr would save this record:
+	    ```
+		a.old.txt      4      a.txt:5
+		```
+	    this means "the content of the path `a.old.txt` version 4 is from the content of the path `a.txt` version 5.
+	+ the source author part is used in case of merging. (see [./merge.md](./merge.md) for more info)
+	  + e.g. if one merges from author `bob` the path `a.txt` (which has 4 versions locally and 5 versions from `bob`), Zephyr would save this record:
+	  ```
+	  a.txt    5    bob_5
+	  ```
+	    of course one could write `a.txt:bob_5`, which is equivalent.
 
 ## format of `config.ini`
 
